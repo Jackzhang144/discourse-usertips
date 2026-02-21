@@ -1,3 +1,4 @@
 en:
   site_settings:
     discourse_usertips_enabled: "Enable Discourse User Tips API plugin"
+    discourse_usertips_demo_enabled: "Enable Discourse User Tips demo tip and test button"

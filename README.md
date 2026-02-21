@@ -57,6 +57,18 @@ withPluginApi((api) => {
 
 完整 API 文档见：[`docs/API.md`](./docs/API.md)
 
+## 最小测试示例
+
+1. 在后台开启站点设置：
+- `discourse_usertips_enabled`
+- `discourse_usertips_demo_enabled`
+
+2. 刷新页面后，右下角会出现两个按钮：
+- `Run User Tips Demo`：执行 `canRender -> markSeen -> canRender` 并弹窗显示结果。
+- `Reset User Tips Demo`：执行 `resetUserTips`，重置用户提示状态。
+
+3. Demo 使用的 tip id 为 `demo_basic_tip`，后端注册并通过 `site.discourse_usertips` 下发。
+
 ## 说明
 
 - 当前状态存储复用 Discourse 现有 `skip_new_user_tips` 与 `seen_popups`。

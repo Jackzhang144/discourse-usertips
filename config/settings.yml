@@ -2,3 +2,6 @@ plugins:
   discourse_usertips_enabled:
     client: true
     default: true
+  discourse_usertips_demo_enabled:
+    client: true
+    default: false

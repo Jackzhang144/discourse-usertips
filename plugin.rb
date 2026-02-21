@@ -16,14 +16,34 @@ require_relative "lib/discourse_usertips/engine"
 require_relative "lib/discourse_usertips/registry"
 
 after_initialize do
+  DiscourseUserTips::Registry.register(
+    id: :demo_basic_tip,
+    title_key: "js.discourse_usertips.demo_basic_tip.title",
+    content_key: "js.discourse_usertips.demo_basic_tip.content",
+    priority: 10,
+    placement: "bottom",
+    show_skip_button: true,
+    metadata: {
+      demo: true,
+    }
+  )
+
   add_to_serializer(
     :site,
     :discourse_usertips,
     include_condition: -> { SiteSetting.discourse_usertips_enabled? },
   ) do
+    tips = DiscourseUserTips::Registry.tips
+
+    if !SiteSetting.discourse_usertips_demo_enabled?
+      tips = tips.reject { |tip| tip.dig(:metadata, "demo") }
+    end
+
+    tip_ids = tips.map { |tip| tip[:id] }
+
     {
-      tips: DiscourseUserTips::Registry.tips,
-      tip_map: DiscourseUserTips::Registry.tip_map,
+      tips: tips,
+      tip_map: DiscourseUserTips::Registry.tip_map.slice(*tip_ids),
       version: DiscourseUserTips::Registry.version,
     }
   end

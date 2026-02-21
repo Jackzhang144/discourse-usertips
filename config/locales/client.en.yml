@@ -1,6 +1,14 @@
 en:
   js:
     discourse_usertips:
+      demo_basic_tip:
+        title: "User Tips Demo"
+        content: "This is a minimal demo tip for testing register/canRender/markSeen flow."
+      demo:
+        run_button: "Run User Tips Demo"
+        reset_button: "Reset User Tips Demo"
+        run_result: "User Tips Demo\nTip ID: %{tip_id}\ncanRender before: %{before}\ncanRender after markSeen: %{after}"
+        reset_result: "User Tips Demo reset complete for tip %{tip_id}."
       warnings:
         unknown_tip: "Cannot find user tip '%{tip_id}' in the Discourse User Tips registry."
         plugin_api_conflict: "Discourse User Tips API method '%{method_name}' already exists and will not be overridden."

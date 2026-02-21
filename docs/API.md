@@ -249,6 +249,11 @@ Service 名称：`service:discourse-usertips-api`
 - `markSeen`、`skipAll`、`reset` 对无登录用户是 no-op。
 - `markSeen` 在 `skip_new_user_tips = true` 时是 no-op。
 
+4. 内置 demo tip
+- 插件内置 `demo_basic_tip` 用于最小联调测试。
+- 当 `discourse_usertips_demo_enabled = false` 时，`site.discourse_usertips` 不会下发该 demo tip。
+- 当 `discourse_usertips_demo_enabled = true` 时，前端会显示 demo 测试按钮用于快速验证 API 行为。
+
 ## 8. 使用建议
 
 1. 建议把“业务提示定义”放在各业务插件启动阶段用 `register_user_tip` 注册。
