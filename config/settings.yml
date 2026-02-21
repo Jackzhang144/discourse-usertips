@@ -1,0 +1,4 @@
+plugins:
+  discourse_usertips_enabled:
+    client: true
+    default: true

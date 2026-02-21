@@ -1,0 +1,5 @@
+en:
+  js:
+    discourse_usertips:
+      warnings:
+        unknown_tip: "Cannot find user tip '%{tip_id}' in the Discourse User Tips registry."
