@@ -58,7 +58,7 @@
   "discourse_usertips": {
     "tips": ["...tip definitions..."],
     "tip_map": {
-      "composer_first_post": 10000
+      "composer_first_post": 842237532
     },
     "version": 2
   }
@@ -105,6 +105,7 @@ register_user_tip(id, **options)
 - `id` 为空。
 - `id` 不符合格式（必须 `a-z0-9_`）。
 - `metadata` 不是 Hash。
+- 发生 tip code 冲突（不同 `id` 命中同一 code）。
 
 示例：
 
@@ -136,7 +137,8 @@ register_user_tip(
 
 3. `tip_map`
 - 返回 `id => numeric_code` 映射。
-- 当前默认起始值：`10000`。
+- code 由 `tip_id` 稳定计算，默认范围为 `10000..2147483647`。
+- 同一个 `tip_id` 在优先级变更或注册顺序变化后，code 仍保持不变。
 
 4. `version`
 - 返回当前注册表版本。
@@ -238,8 +240,8 @@ Service 名称：`service:discourse-usertips-api`
 - 复用 `skip_new_user_tips` / `seen_popups`，可与现有偏好页按钮共存。
 
 2. tip code 生成策略
-- 后端 `tip_map` 起始 `10000`。
-- 前端运行时动态注册的 tip 若无后端 code，会从 `20000` 起分配。
+- 后端 `tip_map` 基于 `tip_id` 稳定计算，避免因优先级或注册顺序变化导致 code 漂移。
+- 前端运行时动态注册的 tip 若无后端 code，会从 `20000` 起顺延并自动避让已有 code。
 
 3. 未知 tip 处理
 - `canRender` 返回 `false`。

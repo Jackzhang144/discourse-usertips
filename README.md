@@ -60,4 +60,5 @@ withPluginApi("1.34.0", (api) => {
 ## 说明
 
 - 当前状态存储复用 Discourse 现有 `skip_new_user_tips` 与 `seen_popups`。
+- `tip_map` 的 code 基于 `tip_id` 稳定计算，不受 tip 优先级或注册顺序影响。
 - 若 tip 未注册，前端会返回 `null` 并在非测试环境输出警告日志。

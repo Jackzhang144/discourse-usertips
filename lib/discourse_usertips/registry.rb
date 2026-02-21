@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
+require "zlib"
+
 module ::DiscourseUserTips
   class Registry
     STARTING_TIP_CODE = 10_000
+    MAX_TIP_CODE = 2_147_483_647
+    TIP_CODE_RANGE = MAX_TIP_CODE - STARTING_TIP_CODE + 1
 
     class << self
       def register(
@@ -31,6 +35,7 @@ module ::DiscourseUserTips
         }.compact
 
         mutex.synchronize do
+          ensure_tip_code!(tip_id)
           registered_tips[tip_id] = definition
           @version = (@version || 1) + 1
         end
@@ -45,8 +50,10 @@ module ::DiscourseUserTips
       end
 
       def tip_map
-        tips.each_with_index.to_h do |tip, index|
-          [tip[:id], STARTING_TIP_CODE + index]
+        mutex.synchronize do
+          registered_tips.values.sort_by { |tip| [-tip[:priority], tip[:id]] }.to_h do |tip|
+            [tip[:id], tip_codes[tip[:id]]]
+          end
         end
       end
 
@@ -57,6 +64,8 @@ module ::DiscourseUserTips
       def clear!
         mutex.synchronize do
           @registered_tips = {}
+          @tip_codes = {}
+          @code_to_tip_id = {}
           @version = 1
         end
       end
@@ -69,6 +78,14 @@ module ::DiscourseUserTips
 
       def mutex
         @mutex ||= Mutex.new
+      end
+
+      def tip_codes
+        @tip_codes ||= {}
+      end
+
+      def code_to_tip_id
+        @code_to_tip_id ||= {}
       end
 
       def normalize_tip_id(id)
@@ -91,6 +108,24 @@ module ::DiscourseUserTips
         end
 
         metadata.deep_stringify_keys
+      end
+
+      def ensure_tip_code!(tip_id)
+        return if tip_codes.key?(tip_id)
+
+        code = deterministic_tip_code(tip_id)
+        existing_tip_id = code_to_tip_id[code]
+
+        if existing_tip_id && existing_tip_id != tip_id
+          raise ArgumentError, "tip id '#{tip_id}' collides with existing tip id '#{existing_tip_id}'"
+        end
+
+        tip_codes[tip_id] = code
+        code_to_tip_id[code] = tip_id
+      end
+
+      def deterministic_tip_code(tip_id)
+        STARTING_TIP_CODE + (Zlib.crc32(tip_id) % TIP_CODE_RANGE)
       end
     end
   end

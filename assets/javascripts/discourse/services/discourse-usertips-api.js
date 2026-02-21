@@ -162,11 +162,13 @@ export default class DiscourseUsertipsApiService extends Service {
   }
 
   _nextTipCode() {
-    const values = [...this._tipCodes.values()];
-    if (values.length === 0) {
-      return RUNTIME_TIP_OFFSET;
+    const usedCodes = new Set(this._tipCodes.values());
+    let candidate = RUNTIME_TIP_OFFSET;
+
+    while (usedCodes.has(candidate)) {
+      candidate += 1;
     }
 
-    return Math.max(...values) + 1;
+    return candidate;
   }
 }
