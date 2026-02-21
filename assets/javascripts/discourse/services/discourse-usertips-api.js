@@ -3,12 +3,19 @@ import { isTesting } from "discourse/lib/environment";
 import { i18n } from "discourse-i18n";
 
 const RUNTIME_TIP_OFFSET = 20_000;
+const TIP_ID_REGEX = /^[a-z0-9_]+$/;
 
 function normalizeTip(definition = {}) {
   const id = definition.id?.toString()?.trim();
 
   if (!id) {
     throw new Error("Discourse User Tips: tip id is required");
+  }
+
+  if (!TIP_ID_REGEX.test(id)) {
+    throw new Error(
+      "Discourse User Tips: tip id must use lowercase letters, numbers, and underscores"
+    );
   }
 
   return {

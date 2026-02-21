@@ -158,7 +158,7 @@ register_user_tip(
 - 功能：注册或覆盖一个 tip（运行时）。
 - 参数：`definition`（同数据模型）。
 - 返回：规范化后的 tip 对象。
-- 异常：`definition.id` 缺失时抛错。
+- 异常：`definition.id` 缺失或格式非法（必须 `a-z0-9_`）时抛错。
 
 ### 4.2 `api.getUserTip(tipId)`
 
