@@ -1,20 +1,35 @@
-import { withPluginApi } from "discourse/lib/plugin-api";
+import { apiInitializer } from "discourse/lib/api";
+import { isTesting } from "discourse/lib/environment";
+import { i18n } from "discourse-i18n";
 
-export default {
-  name: "discourse-usertips-api",
+function registerApiMethod(api, name, method) {
+  if (api[name] && !api[name]._discourseUserTipsApiMethod) {
+    if (!isTesting()) {
+      // eslint-disable-next-line no-console
+      console.warn(i18n("discourse_usertips.warnings.plugin_api_conflict", { method_name: name }));
+    }
+    return;
+  }
 
-  initialize(container) {
-    const userTipsApi = container.lookup("service:discourse-usertips-api");
-    userTipsApi.bootstrapFromSite();
+  method._discourseUserTipsApiMethod = true;
+  api[name] = method;
+}
 
-    withPluginApi("1.34.0", (api) => {
-      api.registerUserTip = (definition) => userTipsApi.register(definition);
-      api.getUserTip = (tipId) => userTipsApi.get(tipId);
-      api.getUserTips = () => userTipsApi.list();
-      api.canRenderUserTip = (tipId) => userTipsApi.canRender(tipId);
-      api.markUserTipSeen = (tipId) => userTipsApi.markSeen(tipId);
-      api.skipAllUserTips = () => userTipsApi.skipAll();
-      api.resetUserTips = () => userTipsApi.reset();
-    });
-  },
-};
+export default apiInitializer((api) => {
+  const userTipsApi = api.container.lookup("service:discourse-usertips-api");
+  userTipsApi.bootstrapFromSite();
+
+  const methods = {
+    registerUserTip: (definition) => userTipsApi.register(definition),
+    getUserTip: (tipId) => userTipsApi.get(tipId),
+    getUserTips: () => userTipsApi.list(),
+    canRenderUserTip: (tipId) => userTipsApi.canRender(tipId),
+    markUserTipSeen: (tipId) => userTipsApi.markSeen(tipId),
+    skipAllUserTips: () => userTipsApi.skipAll(),
+    resetUserTips: () => userTipsApi.reset(),
+  };
+
+  Object.entries(methods).forEach(([name, method]) => {
+    registerApiMethod(api, name, method);
+  });
+});

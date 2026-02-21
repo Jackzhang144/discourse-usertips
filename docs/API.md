@@ -151,7 +151,8 @@ register_user_tip(
 
 位置：`assets/javascripts/discourse/initializers/discourse-usertips-api.js`
 
-通过 `withPluginApi("1.34.0", (api) => { ... })` 可用。
+通过 `withPluginApi((api) => { ... })` 可用。
+若目标方法名已被其他插件占用，插件会保留已有实现并输出警告，不会覆盖。
 
 ### 4.1 `api.registerUserTip(definition)`
 
@@ -184,7 +185,7 @@ register_user_tip(
 
 - 功能：将 tip 标记为已看。
 - 返回：`Promise<void>`。
-- 行为：写入 `currentUser.user_option.seen_popups` 并保存。
+- 行为：在 `skip_new_user_tips` 不为 `true` 时，写入 `currentUser.user_option.seen_popups` 并保存。
 
 ### 4.6 `api.skipAllUserTips()`
 
@@ -246,6 +247,7 @@ Service 名称：`service:discourse-usertips-api`
 3. 未知 tip 处理
 - `canRender` 返回 `false`。
 - `markSeen`、`skipAll`、`reset` 对无登录用户是 no-op。
+- `markSeen` 在 `skip_new_user_tips = true` 时是 no-op。
 
 ## 8. 使用建议
 

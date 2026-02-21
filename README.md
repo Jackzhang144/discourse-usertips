@@ -40,7 +40,7 @@ register_user_tip(
 ### 前端注册与读取
 
 ```js
-withPluginApi("1.34.0", (api) => {
+withPluginApi((api) => {
   api.registerUserTip({
     id: "composer_first_post",
     title_key: "discourse_usertips.composer_first_post.title",

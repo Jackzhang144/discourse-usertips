@@ -127,6 +127,10 @@ export default class DiscourseUsertipsApiService extends Service {
       return;
     }
 
+    if (this.currentUser.user_option?.skip_new_user_tips) {
+      return;
+    }
+
     const tipCode = this.codeFor(id);
     if (!tipCode) {
       return;
